@@ -1,8 +1,10 @@
 package com.fincatto.documentofiscal.nfe400.classes.nota;
 
 import com.fincatto.documentofiscal.DFBase;
+import com.fincatto.documentofiscal.nfe400.classes.NFCodigoOperacaoContranota;
 import com.fincatto.documentofiscal.nfe400.classes.NFEndereco;
 import com.fincatto.documentofiscal.nfe400.classes.NFRegimeTributario;
+import com.fincatto.documentofiscal.nfe400.classes.NFTipoRegimeIBSCBS;
 import com.fincatto.documentofiscal.validadores.DFStringValidador;
 import org.apache.commons.lang3.StringUtils;
 import org.simpleframework.xml.Element;
@@ -39,6 +41,18 @@ public class NFNotaInfoEmitente extends DFBase {
     
     @Element(name = "CRT")
     private NFRegimeTributario regimeTributario;
+
+    @Element(name = "tpRegimeIBSCBS", required = false)
+    private NFTipoRegimeIBSCBS tipoRegimeIBSCBS;
+
+    @Element(name = "ISUFEmit", required = false)
+    private String inscricaoSuframa;
+
+    @Element(name = "gIdentificacaoAdicional", required = false)
+    private NFNotaInfoIdentificacaoAdicional identificacaoAdicional;
+
+    @Element(name = "gContranotaPR", required = false)
+    private GrupoContranotaProdutorRural grupoContranotaProdutorRural;
 
     public void setCnpj(final String cnpj) {
         if (this.cpf != null && cnpj != null) {
@@ -94,6 +108,10 @@ public class NFNotaInfoEmitente extends DFBase {
         this.regimeTributario = regimeTributario;
     }
 
+    public void setTipoRegimeIBSCBS(final NFTipoRegimeIBSCBS tipoRegimeIBSCBS) {
+        this.tipoRegimeIBSCBS = tipoRegimeIBSCBS;
+    }
+
     public String getCnpj() {
         return this.cnpj;
     }
@@ -147,5 +165,53 @@ public class NFNotaInfoEmitente extends DFBase {
 
     public NFRegimeTributario getRegimeTributario() {
         return this.regimeTributario;
+    }
+
+    public NFTipoRegimeIBSCBS getTipoRegimeIBSCBS() {
+        return this.tipoRegimeIBSCBS;
+    }
+
+    public String getInscricaoSuframa() {
+        return this.inscricaoSuframa;
+    }
+
+    public void setInscricaoSuframa(final String inscricaoSuframa) {
+        DFStringValidador.tamanho8a9N(inscricaoSuframa, "Inscricao Suframa Emitente");
+        this.inscricaoSuframa = inscricaoSuframa;
+    }
+
+    public NFNotaInfoIdentificacaoAdicional getIdentificacaoAdicional() {
+        return this.identificacaoAdicional;
+    }
+
+    public void setIdentificacaoAdicional(final NFNotaInfoIdentificacaoAdicional identificacaoAdicional) {
+        this.identificacaoAdicional = identificacaoAdicional;
+    }
+
+    public GrupoContranotaProdutorRural getGrupoContranotaProdutorRural() {
+        return this.grupoContranotaProdutorRural;
+    }
+
+    public void setGrupoContranotaProdutorRural(final GrupoContranotaProdutorRural grupoContranotaProdutorRural) {
+        this.grupoContranotaProdutorRural = grupoContranotaProdutorRural;
+    }
+
+    /**
+     * gContranotaPR - Grupo de informações de Contranota de Produtor Rural
+     */
+    public static class GrupoContranotaProdutorRural extends DFBase {
+
+        private static final long serialVersionUID = -1583962870245517093L;
+
+        @Element(name = "cIndOpCN")
+        private NFCodigoOperacaoContranota codigoOperacao;
+
+        public NFCodigoOperacaoContranota getCodigoOperacao() {
+            return this.codigoOperacao;
+        }
+
+        public void setCodigoOperacao(final NFCodigoOperacaoContranota codigoOperacao) {
+            this.codigoOperacao = codigoOperacao;
+        }
     }
 }

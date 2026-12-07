@@ -59,4 +59,31 @@ public class NFNotaInfoTotalTest {
         final String xmlEsperado = "<NFNotaInfoTotal><vProdLiqTot>999999999999.99</vProdLiqTot><ICMSTot><vBC>999999999999.99</vBC><vICMS>999999999999.99</vICMS><vICMSDeson>999999999999.99</vICMSDeson><vFCPUFDest>999999999999.99</vFCPUFDest><vICMSUFDest>999999999999.99</vICMSUFDest><vICMSUFRemet>999999999999.99</vICMSUFRemet><vFCP>999999999999.99</vFCP><vBCST>999999999999.99</vBCST><vST>999999999999.99</vST><vFCPST>999999999999.99</vFCPST><vFCPSTRet>999999999999.99</vFCPSTRet><vProd>999999999999.99</vProd><vFrete>999999999999.99</vFrete><vSeg>999999999999.99</vSeg><vDesc>999999999999.99</vDesc><vII>999999999999.99</vII><vIPI>999999999999.99</vIPI><vIPIDevol>999999999999.99</vIPIDevol><vPIS>999999999999.99</vPIS><vCOFINS>999999999999.99</vCOFINS><vOutro>999999999999.99</vOutro><vNF>999999999999.99</vNF></ICMSTot><ISSQNtot><vServ>999999999999.99</vServ><vBC>999999999999.99</vBC><vISS>999999999999.99</vISS><vPIS>999999999999.99</vPIS><vCOFINS>999999999999.99</vCOFINS><dCompet>2014-01-01</dCompet><vDeducao>999999999999.99</vDeducao><vOutro>999999999999.99</vOutro><vDescIncond>999999999999.99</vDescIncond><vDescCond>999999999999.99</vDescCond><vISSRet>999999999999.99</vISSRet><cRegTrib>3</cRegTrib></ISSQNtot><retTrib><vRetPIS>999999999999.99</vRetPIS><vRetCOFINS>999999999999.99</vRetCOFINS><vRetCSLL>999999999999.99</vRetCSLL><vBCIRRF>999999999999.99</vBCIRRF><vIRRF>999999999999.99</vIRRF><vBCRetPrev>999999999999.99</vBCRetPrev><vRetPrev>999999999999.99</vRetPrev></retTrib></NFNotaInfoTotal>";
         Assertions.assertEquals(xmlEsperado, FabricaDeObjetosFake.getNFNotaInfoTotal().toString());
     }
+
+    @Test
+    public void naoDevePermitirValoresTotaisSimplesNacionalComTamanhoInvalido() {
+        final NFNotaInfoIBSCBSTot.GTribSN gTribSN = new NFNotaInfoIBSCBSTot.GTribSN();
+        Assertions.assertThrows(NumberFormatException.class, () -> gTribSN.setVIBSSN(new BigDecimal("10000000000000")));
+        Assertions.assertThrows(NumberFormatException.class, () -> gTribSN.setVIBSSN(new BigDecimal("1.123")));
+        Assertions.assertThrows(NumberFormatException.class, () -> gTribSN.setVCBSSN(new BigDecimal("10000000000000")));
+        Assertions.assertThrows(NumberFormatException.class, () -> gTribSN.setVCBSSN(new BigDecimal("1.123")));
+    }
+
+    @Test
+    public void deveGerarGrupoTotaisSimplesNacionalAposEstornoCredito() {
+        final NFNotaInfoIBSCBSGrupoEstornoCredito estorno = new NFNotaInfoIBSCBSGrupoEstornoCredito();
+        estorno.setValorIbsEstornado(new BigDecimal("1"));
+        estorno.setValorCbsEstornado(new BigDecimal("2"));
+        final NFNotaInfoIBSCBSTot.GTribSN gTribSN = new NFNotaInfoIBSCBSTot.GTribSN();
+        gTribSN.setVIBSSN(new BigDecimal("3"));
+        gTribSN.setVCBSSN(new BigDecimal("4"));
+        final NFNotaInfoIBSCBSTot ibscbsTot = new NFNotaInfoIBSCBSTot();
+        ibscbsTot.setVBCIBSCBS(new BigDecimal("100"));
+        ibscbsTot.setGrupoEstornoCredito(estorno);
+        ibscbsTot.setGrupoTributacaoSimplesNacional(gTribSN);
+        Assertions.assertEquals("<NFNotaInfoIBSCBSTot><vBCIBSCBS>100.00</vBCIBSCBS><gEstornoCred><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>2.00</vCBSEstCred></gEstornoCred><gTribSN><vIBSSN>3.00</vIBSSN><vCBSSN>4.00</vCBSSN></gTribSN></NFNotaInfoIBSCBSTot>", ibscbsTot.toString());
+
+        ibscbsTot.setGrupoTributacaoSimplesNacional(null);
+        Assertions.assertFalse(ibscbsTot.toString().contains("gTribSN"));
+    }
 }
