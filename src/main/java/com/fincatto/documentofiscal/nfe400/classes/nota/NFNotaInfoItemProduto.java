@@ -55,6 +55,9 @@ public class NFNotaInfoItemProduto extends DFBase {
     @Element(name = "EXTIPI", required = false)
     private String extipi;
 
+    @Element(name = "nDPI", required = false)
+    private String numeroDPI;
+
     @Element(name = "CFOP")
     private String cfop;
 
@@ -151,6 +154,9 @@ public class NFNotaInfoItemProduto extends DFBase {
 
     @Element(name = "nRECOPI", required = false)
     private String numeroRECOPI;
+
+    @Element(name = "identProd", required = false)
+    private NFNotaInfoItemProdutoIdentificacao identificacaoProduto;
 
     /**
      * I05k - Classificação para subapuração do IBS na ZFM
@@ -303,21 +309,21 @@ public class NFNotaInfoItemProduto extends DFBase {
     }
 
     public void setVeiculo(final NFNotaInfoItemProdutoVeiculo veiculo) {
-        if (this.medicamento != null || this.armamentos != null || this.combustivel != null || this.numeroRECOPI != null) {
+        if (this.medicamento != null || this.armamentos != null || this.combustivel != null || this.numeroRECOPI != null || this.identificacaoProduto != null) {
             throw new IllegalStateException("veiculos, medicamentos, armamentos e combustivel sao mutuamente exclusivos");
         }
         this.veiculo = veiculo;
     }
 
     public void setMedicamento(final NFNotaInfoItemProdutoMedicamento medicamento) {
-        if (this.veiculo != null || this.armamentos != null || this.combustivel != null || this.numeroRECOPI != null) {
+        if (this.veiculo != null || this.armamentos != null || this.combustivel != null || this.numeroRECOPI != null || this.identificacaoProduto != null) {
             throw new IllegalStateException("veiculos, medicamentos, armamentos, RECOPI e combustivel sao mutuamente exclusivos");
         }
         this.medicamento = medicamento;
     }
 
     public void setArmamentos(final List<NFNotaInfoItemProdutoArmamento> armamentos) {
-        if (this.medicamento != null || this.veiculo != null || this.combustivel != null || this.numeroRECOPI != null) {
+        if (this.medicamento != null || this.veiculo != null || this.combustivel != null || this.numeroRECOPI != null || this.identificacaoProduto != null) {
             throw new IllegalStateException("veiculos, medicamentos, armamentos, RECOPI e combustivel sao mutuamente exclusivos");
         }
         DFListValidador.tamanho500(armamentos, "Armamentos Produto");
@@ -325,7 +331,7 @@ public class NFNotaInfoItemProduto extends DFBase {
     }
 
     public void setCombustivel(final NFNotaInfoItemProdutoCombustivel combustivel) {
-        if (this.medicamento != null || this.armamentos != null || this.veiculo != null || this.numeroRECOPI != null) {
+        if (this.medicamento != null || this.armamentos != null || this.veiculo != null || this.numeroRECOPI != null || this.identificacaoProduto != null) {
             throw new IllegalStateException("veiculos, medicamentos, armamentos, RECOPI e combustivel sao mutuamente exclusivos");
         }
         this.combustivel = combustivel;
@@ -349,11 +355,28 @@ public class NFNotaInfoItemProduto extends DFBase {
     }
 
     public void setNumeroRECOPI(final String numeroRECOPI) {
-        if (this.medicamento != null || this.armamentos != null || this.veiculo != null || this.combustivel != null) {
+        if (this.medicamento != null || this.armamentos != null || this.veiculo != null || this.combustivel != null || this.identificacaoProduto != null) {
             throw new IllegalStateException("veiculos, medicamentos, armamentos, RECOPI e combustivel sao mutuamente exclusivos");
         }
         DFStringValidador.exatamente20N(numeroRECOPI, "Numero RECOPI Produto");
         this.numeroRECOPI = numeroRECOPI;
+    }
+
+    public void setIdentificacaoProduto(final NFNotaInfoItemProdutoIdentificacao identificacaoProduto) {
+        if (this.medicamento != null || this.armamentos != null || this.veiculo != null || this.combustivel != null || this.numeroRECOPI != null) {
+            throw new IllegalStateException("veiculos, medicamentos, armamentos, RECOPI, combustivel e identificacao do produto sao mutuamente exclusivos");
+        }
+        this.identificacaoProduto = identificacaoProduto;
+    }
+
+    /**
+     * nDPI - Número do DPI (Demonstrativo de Produto Internado), no formato AAAANNNNNNNNNND
+     */
+    public void setNumeroDPI(final String numeroDPI) {
+        if (numeroDPI != null && !numeroDPI.matches("20[0-9]{13}")) {
+            throw new IllegalStateException(String.format("Numero DPI Produto fora do padrao (%s)", numeroDPI));
+        }
+        this.numeroDPI = numeroDPI;
     }
 
     public void setRastros(final List<NFNotaInfoItemProdutoRastreabilidade> rastros) {
@@ -540,6 +563,14 @@ public class NFNotaInfoItemProduto extends DFBase {
 
     public String getNumeroRECOPI() {
         return this.numeroRECOPI;
+    }
+
+    public NFNotaInfoItemProdutoIdentificacao getIdentificacaoProduto() {
+        return this.identificacaoProduto;
+    }
+
+    public String getNumeroDPI() {
+        return this.numeroDPI;
     }
 
     public String getCnpjFabricanteMercadoria() {
