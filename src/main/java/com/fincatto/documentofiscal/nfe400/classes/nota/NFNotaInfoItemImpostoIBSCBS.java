@@ -43,6 +43,12 @@ public class NFNotaInfoItemImpostoIBSCBS extends DFBase {
     private NFNotaInfoItemImpostoIBSCBSTransfCred gTransfCred; // UB106
 
     /**
+     * gTribSN - Composição do valor do IBS e da CBS para o Simples Nacional
+     */
+    @Element(name = "gTribSN", required = false)
+    private NFNotaInfoItemImpostoIBSCBSTribSN grupoTributacaoSimplesNacional;
+
+    /**
      * UB131 - Grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM (art. 450, § 1º, LC 214/25)
      */
     @Element(required = false)
@@ -129,6 +135,14 @@ public class NFNotaInfoItemImpostoIBSCBS extends DFBase {
 
     public void setGrupoCreditoPresumidoOperacao(NFNotaInfoItemImpostoIBSCBSGCredPresOper grupoCreditoPresumidoOperacao) {
         this.grupoCreditoPresumidoOperacao = grupoCreditoPresumidoOperacao;
+    }
+
+    public NFNotaInfoItemImpostoIBSCBSTribSN getGrupoTributacaoSimplesNacional() {
+        return grupoTributacaoSimplesNacional;
+    }
+
+    public void setGrupoTributacaoSimplesNacional(NFNotaInfoItemImpostoIBSCBSTribSN grupoTributacaoSimplesNacional) {
+        this.grupoTributacaoSimplesNacional = grupoTributacaoSimplesNacional;
     }
 
     public NFNotaInfoIBSCBSGrupoEstornoCredito getGrupoEstornoCredito() {
