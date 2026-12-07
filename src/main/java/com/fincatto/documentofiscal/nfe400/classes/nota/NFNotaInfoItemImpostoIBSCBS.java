@@ -43,16 +43,16 @@ public class NFNotaInfoItemImpostoIBSCBS extends DFBase {
     private NFNotaInfoItemImpostoIBSCBSTransfCred gTransfCred; // UB106
 
     /**
+     * UB112 - Ajuste competência - apenas requerido quando ind_gAjusteCompet = 1
+     */
+    @Element(name = "gAjusteCompet", required = false)
+    private GrupoAjusteCompetencia grupoAjusteCompetencia;
+
+    /**
      * gTribSN - Composição do valor do IBS e da CBS para o Simples Nacional
      */
     @Element(name = "gTribSN", required = false)
     private NFNotaInfoItemImpostoIBSCBSTribSN grupoTributacaoSimplesNacional;
-
-    /**
-     * UB131 - Grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM (art. 450, § 1º, LC 214/25)
-     */
-    @Element(required = false)
-    private NFNotaInfoItemImpostoIBSCBSCredPresIBSZFM gCredPresIBSZFM;
 
     /**
      * UB116 - Estorno de crédito
@@ -67,10 +67,10 @@ public class NFNotaInfoItemImpostoIBSCBS extends DFBase {
     private NFNotaInfoItemImpostoIBSCBSGCredPresOper grupoCreditoPresumidoOperacao;
 
     /**
-     * UB112 - Ajuste competência - apenas requerido quando ind_gAjusteCompet = 1
+     * UB131 - Grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM (art. 450, § 1º, LC 214/25)
      */
-    @Element(name = "gAjusteCompet", required = false)
-    private GrupoAjusteCompetencia grupoAjusteCompetencia;
+    @Element(required = false)
+    private NFNotaInfoItemImpostoIBSCBSCredPresIBSZFM gCredPresIBSZFM;
 
     public NFNotaInfoImpostoTributacaoIBSCBS getCst() {
         return cst;
