@@ -6,19 +6,12 @@ import org.junit.jupiter.api.Test;
 public class NFCodigoAtividadeSimplesNacionalTest {
 
     @Test
-    public void deveRepresentarOCodigoCorretamente() {
-        Assertions.assertEquals("01", NFCodigoAtividadeSimplesNacional.REVENDA_MERCADORIAS_ANEXO_I.getCodigo());
-        Assertions.assertEquals("02", NFCodigoAtividadeSimplesNacional.DEMAIS_BENS_MATERIAIS_SEM_ICMS_ANEXO_I.getCodigo());
-        Assertions.assertEquals("03", NFCodigoAtividadeSimplesNacional.INDUSTRIALIZACAO_INCENTIVADA_ZFM_ANEXO_II.getCodigo());
-        Assertions.assertEquals("04", NFCodigoAtividadeSimplesNacional.DEMAIS_BENS_MATERIAIS_ZFM_SEM_ICMS_ANEXO_II.getCodigo());
-        Assertions.assertEquals("90", NFCodigoAtividadeSimplesNacional.OPERACOES_NAO_TRIBUTAVEIS.getCodigo());
-    }
-
-    @Test
     public void deveObterPeloCodigoCorretamente() {
-        for (final NFCodigoAtividadeSimplesNacional atividade : NFCodigoAtividadeSimplesNacional.values()) {
-            Assertions.assertEquals(atividade, NFCodigoAtividadeSimplesNacional.valueOfCodigo(atividade.getCodigo()));
-        }
+        Assertions.assertEquals(NFCodigoAtividadeSimplesNacional.REVENDA_OU_INDUSTRIALIZACAO_ANEXO_I, NFCodigoAtividadeSimplesNacional.valueOfCodigo("01"));
+        Assertions.assertEquals(NFCodigoAtividadeSimplesNacional.DEMAIS_BENS_SEM_ICMS_ANEXO_I, NFCodigoAtividadeSimplesNacional.valueOfCodigo("02"));
+        Assertions.assertEquals(NFCodigoAtividadeSimplesNacional.INDUSTRIALIZACAO_INCENTIVADA_ZFM_ANEXO_II, NFCodigoAtividadeSimplesNacional.valueOfCodigo("03"));
+        Assertions.assertEquals(NFCodigoAtividadeSimplesNacional.DEMAIS_BENS_INDUSTRIALIZACAO_INCENTIVADA_ZFM_SEM_ICMS_ANEXO_II, NFCodigoAtividadeSimplesNacional.valueOfCodigo("04"));
+        Assertions.assertEquals(NFCodigoAtividadeSimplesNacional.OPERACOES_NAO_TRIBUTAVEIS, NFCodigoAtividadeSimplesNacional.valueOfCodigo("90"));
     }
 
     @Test
@@ -29,6 +22,6 @@ public class NFCodigoAtividadeSimplesNacionalTest {
 
     @Test
     public void deveRetornarStringficadoCorretamente() {
-        Assertions.assertEquals("90 - Operações não Tributáveis", NFCodigoAtividadeSimplesNacional.OPERACOES_NAO_TRIBUTAVEIS.toString());
+        Assertions.assertEquals("90 - Operações não tributáveis", NFCodigoAtividadeSimplesNacional.OPERACOES_NAO_TRIBUTAVEIS.toString());
     }
 }

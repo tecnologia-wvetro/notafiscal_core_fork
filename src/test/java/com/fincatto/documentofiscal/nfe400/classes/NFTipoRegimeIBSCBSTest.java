@@ -6,18 +6,11 @@ import org.junit.jupiter.api.Test;
 public class NFTipoRegimeIBSCBSTest {
 
     @Test
-    public void deveRepresentarOCodigoCorretamente() {
-        Assertions.assertEquals("1", NFTipoRegimeIBSCBS.SIMPLES_NACIONAL_REGIME_REGULAR.getCodigo());
-        Assertions.assertEquals("2", NFTipoRegimeIBSCBS.NORMAL_OPCAO_PENDENTE_SIMPLES_NACIONAL.getCodigo());
-        Assertions.assertEquals("3", NFTipoRegimeIBSCBS.NORMAL_OPCAO_PENDENTE_SIMPLES_NACIONAL_EXCESSO_SUBLIMITE.getCodigo());
-        Assertions.assertEquals("4", NFTipoRegimeIBSCBS.NORMAL_OPCAO_PENDENTE_SIMPLES_NACIONAL_REGIME_REGULAR.getCodigo());
-    }
-
-    @Test
     public void deveObterPeloCodigoCorretamente() {
-        for (final NFTipoRegimeIBSCBS tipo : NFTipoRegimeIBSCBS.values()) {
-            Assertions.assertEquals(tipo, NFTipoRegimeIBSCBS.valueOfCodigo(tipo.getCodigo()));
-        }
+        Assertions.assertEquals(NFTipoRegimeIBSCBS.SIMPLES_NACIONAL_REGIME_REGULAR, NFTipoRegimeIBSCBS.valueOfCodigo("1"));
+        Assertions.assertEquals(NFTipoRegimeIBSCBS.NORMAL_OPCAO_PENDENTE_SIMPLES_NACIONAL, NFTipoRegimeIBSCBS.valueOfCodigo("2"));
+        Assertions.assertEquals(NFTipoRegimeIBSCBS.NORMAL_OPCAO_PENDENTE_SIMPLES_NACIONAL_EXCESSO_SUBLIMITE, NFTipoRegimeIBSCBS.valueOfCodigo("3"));
+        Assertions.assertEquals(NFTipoRegimeIBSCBS.NORMAL_OPCAO_PENDENTE_SIMPLES_NACIONAL_REGIME_REGULAR, NFTipoRegimeIBSCBS.valueOfCodigo("4"));
     }
 
     @Test

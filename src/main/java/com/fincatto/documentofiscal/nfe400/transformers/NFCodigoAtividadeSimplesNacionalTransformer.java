@@ -11,7 +11,7 @@ public class NFCodigoAtividadeSimplesNacionalTransformer implements Transform<NF
     }
 
     @Override
-    public String write(final NFCodigoAtividadeSimplesNacional tipo) {
-        return tipo.getCodigo();
+    public String write(final NFCodigoAtividadeSimplesNacional valor) {
+        return valor.getCodigo();
     }
 }

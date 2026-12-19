@@ -1,6 +1,6 @@
 Nota Fiscal Eletrônica
 ===
-Biblioteca Java para gerar, assinar, validar e transmitir documentos fiscais eletrônicos para os webservices da SEFAZ: **NF-e**, **NFC-e**, **CT-e** e **MDF-e**.
+Biblioteca Java para gerar, assinar, validar e transmitir documentos fiscais eletrônicos para os webservices da SEFAZ: **NF-e**, **NFC-e**, **CT-e**, **MDF-e** e **NFCom**.
 
 [![Java CI](https://github.com/wmixvideo/nfe/actions/workflows/maven.yml/badge.svg)](https://github.com/wmixvideo/nfe/actions/workflows/maven.yml)
 [![Coverage Status](https://coveralls.io/repos/github/wmixvideo/nfe/badge.svg?branch=master)](https://coveralls.io/github/wmixvideo/nfe?branch=master)
@@ -16,6 +16,7 @@ A documentação oficial é a melhor fonte de informação:
 - NF-e e NFC-e: [Portal Nacional da NF-e](https://www.nfe.fazenda.gov.br/portal/principal.aspx)
 - CT-e: [Portal Nacional do CT-e](https://www.cte.fazenda.gov.br/portal/)
 - MDF-e: [Portal do MDF-e](https://dfe-portal.svrs.rs.gov.br/Mdfe)
+- NFCom: [Portal da NFCom](https://dfe-portal.svrs.rs.gov.br/NFCom)
 
 Veja também as [dúvidas comuns de quem está começando](docs/mais_info.md).
 
@@ -47,8 +48,8 @@ mvn clean install
 ## Como funciona
 O uso segue sempre o mesmo caminho:
 
-1. **Configuração:** você estende `NFeConfig` (ou `CTeConfig`, `MDFeConfig`) informando UF, ambiente, certificado e cadeia de certificados.
-2. **Documento:** você monta o documento com as classes Java da biblioteca, que espelham o XML oficial (`NFNota`, `CTeNota`, `MDFe`...).
+1. **Configuração:** você estende `NFeConfig` (ou `CTeConfig`, `MDFeConfig`, `NFComConfig`) informando UF, ambiente, certificado e cadeia de certificados.
+2. **Documento:** você monta o documento com as classes Java da biblioteca, que espelham o XML oficial (`NFNota`, `CTeNota`, `MDFe`, `NFCom`...).
 3. **Envio:** o `WSFacade` assina, valida contra o XSD e transmite para a SEFAZ, devolvendo a resposta já convertida em objetos Java.
 
 Cada documento tem o seu `WSFacade`, no pacote da versão vigente:
@@ -58,6 +59,7 @@ Cada documento tem o seu `WSFacade`, no pacote da versão vigente:
 | NF-e / NFC-e | `com.fincatto.documentofiscal.nfe.NFeConfig` | `com.fincatto.documentofiscal.nfe400.webservices.WSFacade` |
 | CT-e | `com.fincatto.documentofiscal.cte.CTeConfig` | `com.fincatto.documentofiscal.cte400.webservices.WSFacade` |
 | MDF-e | `com.fincatto.documentofiscal.mdfe3.MDFeConfig` | `com.fincatto.documentofiscal.mdfe3.webservices.WSFacade` |
+| NFCom | `com.fincatto.documentofiscal.nfcom100.NFComConfig` | `com.fincatto.documentofiscal.nfcom100.webservices.WSFacade` |
 
 ## Configuração
 Crie uma classe que estenda `NFeConfig`. Os métodos obrigatórios são os da UF, do certificado e da cadeia de certificados; os demais têm valores padrão que você pode sobrescrever.
@@ -123,7 +125,7 @@ Outros métodos que você pode sobrescrever:
 | Método | Para que serve | Padrão |
 |---|---|---|
 | `getAmbiente()` | Homologação ou produção | `HOMOLOGACAO` |
-| `getTipoEmissao()` | Emissão normal ou contingência | `EMISSAO_NORMAL` |
+| `getTipoEmissao()` | Emissão normal ou contingência (não existe na NFCom, que usa o `tpEmis` da nota) | `EMISSAO_NORMAL` |
 | `getCertificadoAlias()` | Alias do certificado dentro do KeyStore | primeiro alias encontrado |
 | `getCodigoSegurancaContribuinte()` e `getCodigoSegurancaContribuinteID()` | CSC e seu ID, obrigatórios para NFC-e | `null` |
 | `getTimeZone()` | Fuso horário usado nas datas | fuso horário da JVM |
@@ -379,9 +381,20 @@ String xmlParaGuardar = notaProcessada.toString();
 Use a nota que veio em `getLoteAssinado()`: o XML assinado não pode ser alterado depois da assinatura, senão a SEFAZ rejeita com "Assinatura difere do calculado". No modo assíncrono, o protocolo vem de `consultaLote` (`NFProtocolo` já pronto).
 
 ### Gerar o DANFE em PDF
-O DANFE (NF-e modelo 55, A4 retrato, leiaute da NT 2026.010) é gerado a partir do XML autorizado (`nfeProc`), sem acessar a SEFAZ. Se a nota não tiver o protocolo de autorização, o método lança `IllegalArgumentException`.
+O DANFE (NF-e modelo 55, A4 retrato ou paisagem, leiautes da NT 2026.010) é gerado a partir do XML autorizado (`nfeProc`), sem acessar a SEFAZ. Se a nota não tiver o protocolo de autorização, o método lança `IllegalArgumentException`.
 
-Fontes, negritos, alinhamentos e medidas seguem o modelo retrato da NT 2026.010. Quando a nota ocupa mais de uma folha, o topo de cada folha repete a identificação do emitente e da nota, e o quadro DANFE traz o número e o total de folhas ao lado da série (`SÉRIE 001   FOLHA 2/5`), como pede o MOC 7.0, Anexo II, itens 3.5 e 3.10.2.
+A orientação vem do `tpImp` do XML: `2` gera **paisagem**, e qualquer outro valor gera retrato. Para ignorar o `tpImp`, informe `DanfeOrientacao.PAISAGEM` ou `DanfeOrientacao.RETRATO`; o XML não é alterado:
+
+```java
+byte[] pdf = facade.geraDanfe(notaProcessada, logo, creditos, DanfeOrientacao.PAISAGEM);
+byte[] mesmo = new NFGeraDanfe(DanfeOrientacao.PAISAGEM).gerar(xmlParaGuardar, logo);
+```
+
+> **Atenção:** notas emitidas com `tpImp=2`, que antes saíam em retrato, agora saem em paisagem.
+
+Na paisagem, o canhoto fica em pé na lateral direita da primeira folha.
+
+Fontes, negritos, alinhamentos e medidas seguem os modelos vertical e horizontal da NT 2026.010. Quando a nota ocupa mais de uma folha, o topo de cada folha repete a identificação do emitente e da nota, e o quadro DANFE traz o número e o total de folhas ao lado da série (`SÉRIE 001   FOLHA 2/5`), como pede o MOC 7.0, Anexo II, itens 3.5 e 3.10.2.
 
 ```java
 byte[] pdf = facade.geraDanfe(xmlParaGuardar);
@@ -403,6 +416,22 @@ byte[] pdf = facade.geraDanfe(notaProcessada, logo, creditos);
 ```
 
 Notas emitidas em homologação saem com a marca d'água "SEM VALOR FISCAL". Se não precisar do `WSFacade`, use direto `new NFGeraDanfe().gerar(...)`, que não exige `NFeConfig` nem certificado.
+
+Além dos quadros usuais, o DANFE traz:
+
+- os quadros de **local de retirada** e de **local de entrega**, quando os grupos existem no XML;
+- em cada item, o **código do produto** antes da descrição (`COD - descrição`) e o **EAN** (`cEAN`) antes do NCM; EAN vazio ou `SEM GTIN` não é impresso.
+
+**NF-e cancelada.** O `nfeProc` de uma nota cancelada continua com a autorização, então informe também o XML do evento de cancelamento (`procEventoNFe`). O DANFE sai com a marca d'água "CANCELADA" em todas as folhas:
+
+```java
+byte[] pdf = facade.geraDanfeCancelada(xmlParaGuardar, xmlEventoCancelamento, logo, creditos);
+
+// forçando a orientação
+byte[] paisagem = facade.geraDanfeCancelada(xmlParaGuardar, xmlEventoCancelamento, logo, creditos, DanfeOrientacao.PAISAGEM);
+```
+
+O evento precisa ser um cancelamento (`tpEvento` 110111) homologado (`cStat` 135 ou 155) dessa mesma nota; caso contrário, o método lança `IllegalArgumentException`. `logo` e `creditos` podem ser `null`.
 
 ### Gerar o cupom DANFE NFC-e (modelo 65)
 O cupom da NFC-e (leiaute do Manual de Padrões do DANFE NFC-e e QR Code, versão 3.3) sai em papel térmico de **80 mm**, sem logotipo e em uma página só, com a altura do conteúdo. Se o cupom passar de 14400 pt (cerca de 5 m, o maior tamanho de página que os leitores de PDF aceitam), por exemplo com anexos muito longos, ele continua em novas páginas de 80 mm, sem partir uma linha ao meio, e a última página é cortada na altura do que foi impresso. As impressoras térmicas não imprimem rente à borda, então o texto respeita 1 mm de margem de cada lado (78 mm de área útil). O QR Code vem do `infNFeSupl` do XML:
@@ -470,6 +499,17 @@ As mesmas regras valem aqui: de 0 a 10 mm (`NFGeraDanfeNfce.MARGEM_LATERAL_MAXIM
 A lib não confere o conteúdo dos anexos. Cada UF tem suas regras para o comprovante: no RS (IN RE 81/2022) e no CE (IN 87/2025), por exemplo, se o DANFE NFC-e for impresso, o comprovante sai no mesmo equipamento, então basta passar os anexos na mesma chamada; na BA o comprovante pode sair em outro equipamento, desde que traga o CNPJ do estabelecimento. Confirme a regra vigente na legislação da sua UF.
 
 Só aceita o modelo 65 e exige o protocolo de autorização. A exceção é a contingência off-line (`tpEmis=9`), em que o cupom sai da `NFe` ainda sem protocolo, com a mensagem "EMITIDA EM CONTINGÊNCIA". Em homologação, sai "EMITIDA EM AMBIENTE DE HOMOLOGAÇÃO – SEM VALOR FISCAL". Também dá para usar direto `new NFGeraDanfeNfce().gerar(...)`, sem `NFeConfig` nem certificado.
+
+**NFC-e cancelada.** Informe o `nfeProc` e o `procEventoNFe` do cancelamento (110111) ou do cancelamento por substituição (110112). O cupom sai com os avisos "NOTA CANCELADA PELO EMITENTE", "DOCUMENTO INVÁLIDO - SEM VALOR FISCAL" e "I N V Á L I D O":
+
+```java
+byte[] pdf = facade.geraDanfeNfceCancelada(xmlParaGuardar, xmlEventoCancelamento, creditos);
+
+// com margens laterais, em milímetros
+byte[] pdf2 = facade.geraDanfeNfceCancelada(xmlParaGuardar, xmlEventoCancelamento, creditos, 3f, 2f);
+```
+
+O evento precisa estar homologado (`cStat` 135 ou 155) e ser da mesma nota. O cupom cancelado exige o protocolo de autorização, mesmo em contingência, e não imprime anexos.
 
 ### Consultar uma nota pela chave de acesso
 ```java
@@ -544,6 +584,30 @@ try (WSFacade facade = new WSFacade(configMDFe)) {
 
 Também estão disponíveis cancelamento, inclusão de condutor, inclusão de DF-e, pagamento do transporte e distribuição.
 
+## NFCom
+A Nota Fiscal Fatura de Serviço de Comunicação Eletrônica (modelo 62) usa `NFComConfig` e o facade do pacote `nfcom100`. Na assinatura, o facade calcula a chave de acesso, o dígito verificador e o QR Code a partir dos dados da nota (o `cNF` informado é mantido; se vier vazio, é sorteado):
+
+```java
+try (WSFacade facade = new WSFacade(configNFCom)) {
+    NFComConsStatServRet status = facade.consultaStatus(DFUnidadeFederativa.SC);
+
+    NFComEnvioRetornoDados envio = facade.enviaNFCom(nfcom);
+    NFComEnvioRetorno retorno = envio.getRetorno();
+    if (!"100".equals(retorno.getStatus())) {
+        // rejeicao: o protocolo nao vem
+        throw new IllegalStateException(retorno.getStatus() + " - " + retorno.getMotivo());
+    }
+    String chaveDeAcesso = envio.getNfcomAssinada().getInfo().getChaveAcesso();
+    String numeroProtocolo = retorno.getProtocolo().getProtocoloInfo().getNumeroProtocolo();
+
+    NFComNotaConsultaRetorno consulta = facade.consultaNota(chaveDeAcesso);
+
+    NFComEventoRetorno cancelamento = facade.cancelaNota(chaveDeAcesso, numeroProtocolo, "Motivo do cancelamento com pelo menos 15 caracteres");
+}
+```
+
+O envio é síncrono: quando a nota é autorizada, o retorno já traz o protocolo. Na emissão em contingência off-line, assine a nota com `getNFComAssinada(nfcom)`, guarde o XML e transmita depois com `enviaNFComAssinada(xmlAssinado)`; o mesmo método serve para notas assinadas com certificado A3. Também estão disponíveis a vinculação de pagamento e o seu cancelamento (`vinculaPagamento`, `cancelaVinculacaoPagamento`). Os eventos de tributação do Simples Nacional são gerados pela própria administração tributária e chegam na consulta da nota, em `getProtocoloEvento()`.
+
 ## Erros comuns
 Os problemas aparecem em momentos diferentes, e saber onde ocorreu já indica a causa:
 
@@ -613,34 +677,35 @@ Para validar um XML contra os schemas oficiais sem enviá-lo, use `DFXMLValidado
 - Validação de tamanho e formato dos campos já no momento em que são preenchidos.
 - Validação do XML contra os schemas (XSD) oficiais antes do envio.
 - Assinatura digital automática com certificado A1, e métodos que aceitam XML já assinado para A3.
-- Geração automática do QR Code da NFC-e.
-- Geração do DANFE da NF-e em PDF, no leiaute da NT 2026.010, com logotipo, créditos opcionais e identificação e numeração em todas as folhas.
-- Geração do cupom DANFE da NFC-e em PDF (80 mm), com créditos e anexos opcionais, como o comprovante do TEF.
+- Geração automática do QR Code da NFC-e e da NFCom.
+- Geração do DANFE da NF-e em PDF, em retrato ou paisagem, nos leiautes da NT 2026.010, com logotipo, créditos opcionais, identificação e numeração em todas as folhas e marca d'água de cancelamento.
+- Geração do cupom DANFE da NFC-e em PDF (80 mm), com créditos e anexos opcionais, como o comprovante do TEF, e versão com avisos de cancelamento.
 - Geração da cadeia de certificados da SEFAZ.
 - Conversão entre objetos Java e XML nos dois sentidos.
 - Suporte a fuso horário configurável (`getTimeZone()`).
 
 ## Serviços disponíveis
 
-| Serviço | NF-e / NFC-e | CT-e | MDF-e |
-|---|:---:|:---:|:---:|
-| Envio | ✔ | ✔ | ✔ |
-| Consulta de recibo (lote) | ✔ |  | ✔ |
-| Consulta de status do serviço | ✔ | ✔ | ✔ |
-| Consulta por chave de acesso | ✔ | ✔ | ✔ |
-| Cancelamento | ✔ | ✔ | ✔ |
-| Carta de correção | ✔ | ✔ |  |
-| Inutilização | ✔ |  |  |
-| Consulta de cadastro | ✔ |  |  |
-| Manifestação do destinatário | ✔ |  |  |
-| Distribuição DF-e | ✔ | ✔ | ✔ |
-| EPEC | ✔ | ✔ |  |
-| Encerramento e inclusão de condutor |  |  | ✔ |
+| Serviço | NF-e / NFC-e | CT-e | MDF-e | NFCom |
+|---|:---:|:---:|:---:|:---:|
+| Envio | ✔ | ✔ | ✔ | ✔ |
+| Consulta de recibo (lote) | ✔ |  | ✔ |  |
+| Consulta de status do serviço | ✔ | ✔ | ✔ | ✔ |
+| Consulta por chave de acesso | ✔ | ✔ | ✔ | ✔ |
+| Cancelamento | ✔ | ✔ | ✔ | ✔ |
+| Carta de correção | ✔ | ✔ |  |  |
+| Inutilização | ✔ |  |  |  |
+| Consulta de cadastro | ✔ |  |  |  |
+| Manifestação do destinatário | ✔ |  |  |  |
+| Distribuição DF-e | ✔ | ✔ | ✔ |  |
+| EPEC | ✔ | ✔ |  |  |
+| Encerramento e inclusão de condutor |  |  | ✔ |  |
+| Vinculação de pagamento |  |  |  | ✔ |
 
 ## Contribuindo
 Contribuições são bem-vindas. Antes de abrir um pull request:
 
-- Siga a estrutura e o estilo do código existente. Código novo vai no pacote da versão vigente (`nfe400`, `cte400`, `mdfe3`).
+- Siga a estrutura e o estilo do código existente. Código novo vai no pacote da versão vigente (`nfe400`, `cte400`, `mdfe3`, `nfcom100`).
 - Ao implementar uma Nota Técnica, use o XSD oficial como referência e informe no PR a NT e a versão.
 - Inclua testes unitários que mostrem que a funcionalidade funciona como esperado.
 - Garanta que o build passa com `mvn clean package`.

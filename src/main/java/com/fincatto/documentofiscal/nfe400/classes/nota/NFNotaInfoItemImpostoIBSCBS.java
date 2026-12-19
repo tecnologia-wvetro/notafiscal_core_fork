@@ -32,7 +32,8 @@ public class NFNotaInfoItemImpostoIBSCBS extends DFBase {
     @Element(name = "indDoacao", required = false)
     private String indicadorNaturezaOperacaoDoacao;
 
-    // UB14a -x- Sequencia XML
+    // UB14a -x- Sequencia XML. Ordem dos campos segue a sequência do XSD (TTribNFe).
+    // xs:choice: gIBSCBS, gIBSCBSMono, gTransfCred e gAjusteCompet são mutuamente exclusivos; informe apenas um.
     @Element(required = false)
     private NFNotaInfoItemImpostoIBSCBSTIBS gIBSCBS; // UB15
 
@@ -49,7 +50,7 @@ public class NFNotaInfoItemImpostoIBSCBS extends DFBase {
     private GrupoAjusteCompetencia grupoAjusteCompetencia;
 
     /**
-     * gTribSN - Composição do valor do IBS e da CBS para o Simples Nacional
+     * UB115a - Grupo de informações do IBS e da CBS para o Simples Nacional (NT 2026.005)
      */
     @Element(name = "gTribSN", required = false)
     private NFNotaInfoItemImpostoIBSCBSTribSN grupoTributacaoSimplesNacional;
@@ -58,8 +59,9 @@ public class NFNotaInfoItemImpostoIBSCBS extends DFBase {
      * UB116 - Estorno de crédito
      */
     @Element(name = "gEstornoCred", required = false)
-    private NFNotaInfoIBSCBSGrupoEstornoCredito grupoEstornoCredito;
+    private NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito grupoEstornoCredito;
 
+    // xs:choice: gCredPresOper e gCredPresIBSZFM são mutuamente exclusivos; informe apenas um.
     /**
      * UB120 - Crédito Presumido da Operação
      */
@@ -137,20 +139,23 @@ public class NFNotaInfoItemImpostoIBSCBS extends DFBase {
         this.grupoCreditoPresumidoOperacao = grupoCreditoPresumidoOperacao;
     }
 
+    public NFNotaInfoIBSCBSGrupoEstornoCredito getGrupoEstornoCredito() {
+        return grupoEstornoCredito;
+    }
+
+    /**
+     * Para informar o dPerda, passe um {@link NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito}; outra instância tem os valores copiados para ele.
+     */
+    public void setGrupoEstornoCredito(NFNotaInfoIBSCBSGrupoEstornoCredito grupoEstornoCredito) {
+        this.grupoEstornoCredito = NFNotaInfoItemImpostoIBSCBSGrupoEstornoCredito.de(grupoEstornoCredito);
+    }
+
     public NFNotaInfoItemImpostoIBSCBSTribSN getGrupoTributacaoSimplesNacional() {
         return grupoTributacaoSimplesNacional;
     }
 
     public void setGrupoTributacaoSimplesNacional(NFNotaInfoItemImpostoIBSCBSTribSN grupoTributacaoSimplesNacional) {
         this.grupoTributacaoSimplesNacional = grupoTributacaoSimplesNacional;
-    }
-
-    public NFNotaInfoIBSCBSGrupoEstornoCredito getGrupoEstornoCredito() {
-        return grupoEstornoCredito;
-    }
-
-    public void setGrupoEstornoCredito(NFNotaInfoIBSCBSGrupoEstornoCredito grupoEstornoCredito) {
-        this.grupoEstornoCredito = grupoEstornoCredito;
     }
 
     public GrupoAjusteCompetencia getGrupoAjusteCompetencia() {

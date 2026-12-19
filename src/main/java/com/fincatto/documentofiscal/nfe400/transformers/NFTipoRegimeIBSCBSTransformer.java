@@ -11,7 +11,7 @@ public class NFTipoRegimeIBSCBSTransformer implements Transform<NFTipoRegimeIBSC
     }
 
     @Override
-    public String write(final NFTipoRegimeIBSCBS tipo) {
-        return tipo.getCodigo();
+    public String write(final NFTipoRegimeIBSCBS valor) {
+        return valor.getCodigo();
     }
 }

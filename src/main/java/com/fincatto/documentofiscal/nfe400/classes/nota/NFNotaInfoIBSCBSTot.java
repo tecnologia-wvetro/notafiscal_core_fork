@@ -33,7 +33,7 @@ public class NFNotaInfoIBSCBSTot extends DFBase {
   private NFNotaInfoIBSCBSGrupoEstornoCredito grupoEstornoCredito;
 
   /**
-   * gTribSN - Grupo de totais da composição do valor do IBS e da CBS para o Simples Nacional
+   * W59h - Grupo de totais do IBS e da CBS para o Simples Nacional (NT 2026.005)
    */
   @Element(name = "gTribSN", required = false)
   private NFNotaInfoIBSCBSTot.GTribSN grupoTributacaoSimplesNacional;
@@ -86,23 +86,23 @@ public class NFNotaInfoIBSCBSTot extends DFBase {
     this.grupoTributacaoSimplesNacional = grupoTributacaoSimplesNacional;
   }
 
-  // gTribSN
+  // W59h
   public static class GTribSN extends DFBase {
 
-    private static final long serialVersionUID = -6942118303975520467L;
+    private static final long serialVersionUID = 3318506472910285561L;
 
-    @Element(name = "vIBSSN", required = true)
-    private String vIBSSN;
+    @Element(name = "vIBSSN")
+    private String vIBSSN; // W59i
 
-    @Element(name = "vCBSSN", required = true)
-    private String vCBSSN;
+    @Element(name = "vCBSSN")
+    private String vCBSSN; // W59j
 
     public String getVIBSSN() {
       return vIBSSN;
     }
 
     public void setVIBSSN(BigDecimal vIBSSN) {
-      this.vIBSSN = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vIBSSN, "Valor Total do IBS para os Optantes do Simples Nacional");
+      this.vIBSSN = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vIBSSN, "Valor total do IBS para os optantes do Simples");
     }
 
     public String getVCBSSN() {
@@ -110,9 +110,8 @@ public class NFNotaInfoIBSCBSTot extends DFBase {
     }
 
     public void setVCBSSN(BigDecimal vCBSSN) {
-      this.vCBSSN = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vCBSSN, "Valor Total da CBS para os Optantes do Simples Nacional");
+      this.vCBSSN = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vCBSSN, "Valor total da CBS para os optantes do Simples");
     }
-
   }
 
   // W36

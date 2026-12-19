@@ -11,9 +11,12 @@ import com.fincatto.documentofiscal.cte400.classes.CTIndicadorTomador;
 import com.fincatto.documentofiscal.cte400.classes.CTModal;
 import com.fincatto.documentofiscal.cte400.classes.CTProcessoEmissao;
 import com.fincatto.documentofiscal.cte400.classes.CTTipoImpressao;
+import com.fincatto.documentofiscal.cte400.classes.CTTipoRegimeIBSCBS;
 import com.fincatto.documentofiscal.cte400.classes.CTTipoRegimeTributario;
 import com.fincatto.documentofiscal.cte400.classes.CTTipoServicoOS;
+import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoIdeGrupoMultaJuros;
 import com.fincatto.documentofiscal.cte400.classes.nota.CTeNotaInfoInformacoesRelativasImpostosICMSPrevistoPagtoAntecip;
+import com.fincatto.documentofiscal.utils.DFPersister;
 import com.fincatto.documentofiscal.validadores.DFXMLValidador;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -42,6 +45,59 @@ public class CTeOSTest {
         }
     }
 
+    /**
+     * Reproduz o bloqueante da revisão: CT-e OS com tpRegimeIBSCBS no emitente (NT 2026.005) validado
+     * contra o cteOS_v4.00.xsd. Sem certificado, o único erro esperado é a ausência da Signature.
+     */
+    @Test
+    public void deveValidarTipoRegimeIBSCBSNoEmitenteContraXSD() throws Exception {
+        final CTeOS cteOS = new CTeOS();
+        cteOS.setVersao("4.00");
+        cteOS.setInfo(info());
+        cteOS.getInfo().getEmitente().setTipoRegimeIBSCBS(CTTipoRegimeIBSCBS.NORMAL_PENDENTE_SIMPLES_NACIONAL_SEM_REGIME_REGULAR);
+        try {
+            DFXMLValidador.validaNotaCTeOS400(cteOS.toString());
+            Assertions.fail("Esperava falha de validação apenas pela ausência da assinatura (Signature)");
+        } catch (final SAXParseException e) {
+            Assertions.assertTrue(e.getMessage().contains("Signature"), e.getMessage());
+        }
+    }
+
+    @Test
+    public void deveGerarCamposDoEmitenteNaOrdemDoXSD() {
+        final CTeOSInfoEmitente emitente = emitente();
+        emitente.setISUFEmit("12345678");
+        emitente.setTipoRegimeIBSCBS(CTTipoRegimeIBSCBS.NORMAL_PENDENTE_SIMPLES_NACIONAL_SEM_REGIME_REGULAR);
+        final String xml = emitente.toString();
+        Assertions.assertTrue(xml.endsWith("</enderEmit><CRT>3</CRT><ISUFEmit>12345678</ISUFEmit><tpRegimeIBSCBS>2</tpRegimeIBSCBS></emit>"), xml);
+    }
+
+    @Test
+    public void naoDeveGerarISUFEmitNemTipoRegimeIBSCBSQuandoNulos() {
+        final String xml = emitente().toString();
+        Assertions.assertTrue(xml.endsWith("</enderEmit><CRT>3</CRT></emit>"), xml);
+    }
+
+    @Test
+    public void inscricaoSuframaDeveTerDe8a9Caracteres() {
+        final CTeOSInfoEmitente emitente = emitente();
+        Assertions.assertThrows(IllegalStateException.class, () -> emitente.setISUFEmit("1234567"));
+        Assertions.assertThrows(IllegalStateException.class, () -> emitente.setISUFEmit("1234567890"));
+        emitente.setISUFEmit("123456789");
+        Assertions.assertEquals("123456789", emitente.getISUFEmit());
+    }
+
+    @Test
+    public void deveLerEmitenteComCamposDaNT2026005DoXML() throws Exception {
+        final CTeOSInfoEmitente emitente = emitente();
+        emitente.setISUFEmit("12345678");
+        emitente.setTipoRegimeIBSCBS(CTTipoRegimeIBSCBS.NORMAL_PENDENTE_SIMPLES_NACIONAL_COM_REGIME_REGULAR);
+        final CTeOSInfoEmitente lido = new DFPersister().read(CTeOSInfoEmitente.class, emitente.toString());
+        Assertions.assertEquals("12345678", lido.getISUFEmit());
+        Assertions.assertEquals(CTTipoRegimeIBSCBS.NORMAL_PENDENTE_SIMPLES_NACIONAL_COM_REGIME_REGULAR, lido.getTipoRegimeIBSCBS());
+        Assertions.assertEquals(emitente.toString(), lido.toString());
+    }
+
     @Test
     public void deveGerarGrupoCompraGovernamentalAposJustificativa() {
         final CTeOSInfoIdentificacao identificacao = identificacao();
@@ -49,6 +105,39 @@ public class CTeOSTest {
         identificacao.setJustificativa("Justificativa de contingencia");
         final String xml = identificacao.toString();
         Assertions.assertTrue(xml.endsWith("<xJust>Justificativa de contingencia</xJust><gCompraGov><tpEnteGov>1</tpEnteGov><pRedutor>10.00</pRedutor><tpOperGov>2</tpOperGov><refDFeAnt>12345678901234567890123456789012345678901234</refDFeAnt></gCompraGov></ide>"), xml);
+    }
+
+    @Test
+    public void deveGerarGrupoMultaJurosNoFimDaIdentificacao() {
+        final CTeOSInfoIdentificacao identificacao = identificacao();
+        identificacao.setGrupoMultaJuros(grupoMultaJuros());
+        final String xml = identificacao.toString();
+        Assertions.assertTrue(xml.endsWith("</gCompraGov><gMultaJuros><chCTeRef>42180112345678000190570010000001231234567890</chCTeRef></gMultaJuros></ide>"), xml);
+    }
+
+    @Test
+    public void naoDeveGerarGrupoMultaJurosQuandoNulo() {
+        Assertions.assertFalse(identificacao().toString().contains("gMultaJuros"));
+    }
+
+    @Test
+    public void deveValidarGrupoMultaJurosContraXSD() throws Exception {
+        final CTeOS cteOS = new CTeOS();
+        cteOS.setVersao("4.00");
+        cteOS.setInfo(info());
+        cteOS.getInfo().getIdentificacao().setGrupoMultaJuros(grupoMultaJuros());
+        try {
+            DFXMLValidador.validaNotaCTeOS400(cteOS.toString());
+            Assertions.fail("Esperava falha de validacao apenas pela ausencia da assinatura (Signature)");
+        } catch (final SAXParseException e) {
+            Assertions.assertTrue(e.getMessage().contains("Signature"), e.getMessage());
+        }
+    }
+
+    private CTeNotaInfoIdeGrupoMultaJuros grupoMultaJuros() {
+        final CTeNotaInfoIdeGrupoMultaJuros grupo = new CTeNotaInfoIdeGrupoMultaJuros();
+        grupo.setChaveCTeReferenciado("42180112345678000190570010000001231234567890");
+        return grupo;
     }
 
     @Test

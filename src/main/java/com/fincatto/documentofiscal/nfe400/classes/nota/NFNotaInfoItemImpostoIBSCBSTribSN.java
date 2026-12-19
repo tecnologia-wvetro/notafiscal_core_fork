@@ -7,91 +7,97 @@ import org.simpleframework.xml.Element;
 import java.math.BigDecimal;
 
 /**
- * gTribSN - Grupo de informações da composição do valor do IBS e da CBS para o Simples Nacional (tipo TTribSN).
+ * UB115a - gTribSN - Grupo de informações da composição do valor do IBS e da CBS para o Simples Nacional (NT 2026.005)
  */
 public class NFNotaInfoItemImpostoIBSCBSTribSN extends DFBase {
 
-    private static final long serialVersionUID = 4517326602468201557L;
+    private static final long serialVersionUID = 5731940218345601127L;
 
+    /**
+     * UB115b - Grupo do IBS para o Simples Nacional (não informar para CRT=2 sem regime regular)
+     */
     @Element(name = "gIBSSN", required = false)
-    private GrupoIBSSimplesNacional grupoIBS;
+    private GIBSSN gIBSSN;
 
+    /**
+     * UB115e - Grupo da CBS para o Simples Nacional
+     */
     @Element(name = "gCBSSN")
-    private GrupoCBSSimplesNacional grupoCBS;
+    private GCBSSN gCBSSN;
 
-    public GrupoIBSSimplesNacional getGrupoIBS() {
-        return this.grupoIBS;
+    public GIBSSN getGIBSSN() {
+        return gIBSSN;
     }
 
-    public void setGrupoIBS(final GrupoIBSSimplesNacional grupoIBS) {
-        this.grupoIBS = grupoIBS;
+    public void setGIBSSN(GIBSSN gIBSSN) {
+        this.gIBSSN = gIBSSN;
     }
 
-    public GrupoCBSSimplesNacional getGrupoCBS() {
-        return this.grupoCBS;
+    public GCBSSN getGCBSSN() {
+        return gCBSSN;
     }
 
-    public void setGrupoCBS(final GrupoCBSSimplesNacional grupoCBS) {
-        this.grupoCBS = grupoCBS;
+    public void setGCBSSN(GCBSSN gCBSSN) {
+        this.gCBSSN = gCBSSN;
     }
 
     /**
-     * gIBSSN - Grupo de informações da composição do valor do IBS para o Simples Nacional.
+     * UB115b - gIBSSN
      */
-    public static class GrupoIBSSimplesNacional extends DFBase {
+    public static class GIBSSN extends DFBase {
 
-        private static final long serialVersionUID = -3061873245806574012L;
+        private static final long serialVersionUID = -2864305719326690151L;
 
         @Element(name = "pIBSSN")
-        private String aliquotaEfetiva;
+        private String pIBSSN; // UB115c
 
         @Element(name = "vIBSSN")
-        private String valor;
+        private String vIBSSN; // UB115d
 
-        public String getAliquotaEfetiva() {
-            return this.aliquotaEfetiva;
+        public String getPIBSSN() {
+            return pIBSSN;
         }
 
-        public void setAliquotaEfetiva(final BigDecimal aliquotaEfetiva) {
-            this.aliquotaEfetiva = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(aliquotaEfetiva, "Alíquota efetiva do IBS para os Optantes do Simples");
+        public void setPIBSSN(BigDecimal pIBSSN) {
+            this.pIBSSN = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(pIBSSN, "Alíquota efetiva do IBS para os optantes do Simples");
         }
 
-        public String getValor() {
-            return this.valor;
+        public String getVIBSSN() {
+            return vIBSSN;
         }
 
-        public void setValor(final BigDecimal valor) {
-            this.valor = DFBigDecimalValidador.tamanho13Com2CasasDecimais(valor, "Valor do IBS para os Optantes do Simples Nacional");
+        public void setVIBSSN(BigDecimal vIBSSN) {
+            this.vIBSSN = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vIBSSN, "Valor do IBS para os optantes do Simples");
         }
     }
 
     /**
-     * gCBSSN - Grupo de informações da composição do valor da CBS para o Simples Nacional.
+     * UB115e - gCBSSN
      */
-    public static class GrupoCBSSimplesNacional extends DFBase {
+    public static class GCBSSN extends DFBase {
 
-        private static final long serialVersionUID = 8745183170952330186L;
+        private static final long serialVersionUID = 7461029384756102938L;
 
         @Element(name = "pCBSSN")
-        private String aliquotaEfetiva;
+        private String pCBSSN; // UB115f
 
         @Element(name = "vCBSSN")
-        private String valor;
+        private String vCBSSN; // UB115g
 
-        public String getAliquotaEfetiva() {
-            return this.aliquotaEfetiva;
+        public String getPCBSSN() {
+            return pCBSSN;
         }
 
-        public void setAliquotaEfetiva(final BigDecimal aliquotaEfetiva) {
-            this.aliquotaEfetiva = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(aliquotaEfetiva, "Alíquota efetiva da CBS para os Optantes do Simples");
+        public void setPCBSSN(BigDecimal pCBSSN) {
+            this.pCBSSN = DFBigDecimalValidador.tamanho7ComAte4CasasDecimais(pCBSSN, "Alíquota efetiva da CBS para os optantes do Simples");
         }
 
-        public String getValor() {
-            return this.valor;
+        public String getVCBSSN() {
+            return vCBSSN;
         }
 
-        public void setValor(final BigDecimal valor) {
-            this.valor = DFBigDecimalValidador.tamanho13Com2CasasDecimais(valor, "Valor da CBS para os Optantes do Simples Nacional");
+        public void setVCBSSN(BigDecimal vCBSSN) {
+            this.vCBSSN = DFBigDecimalValidador.tamanho13Com2CasasDecimais(vCBSSN, "Valor da CBS para os optantes do Simples");
         }
     }
 }
