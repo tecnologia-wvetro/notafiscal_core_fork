@@ -1,0 +1,4 @@
+# JitPack: compila com o JDK 17. O pom declara java.version 11 (o jar continua com <release>11</release>),
+# mas o JUnit 6 dos testes exige Java 17; sem este arquivo o JitPack escolhe o JDK 11 pelo pom e falha.
+jdk:
+  - openjdk17
