@@ -27,7 +27,7 @@ final class DamdfeCabecalho {
     /** Inicio da coluna da direita, que vai ate a margem. */
     static final float INICIO_DIREITA = 270f;
 
-    private static final float ALTURA = 266f;
+    private static final float ALTURA = 252f;
     private static final float ALTURA_QUADRO = 29f;
     private static final float ALTURA_ENDERECO = 22f;
     private static final float LARGURA_LOGOTIPO = 72f;
@@ -38,9 +38,9 @@ final class DamdfeCabecalho {
     /** Conteudo de 22 mm; com a margem segura de 3 mm da os 25 mm minimos do manual (item 2.6.2). */
     private static final float TAMANHO_QR_CODE = 22 * DanfeCanvas.MM;
     private static final float MARGEM_QR_CODE = 1.5f * DanfeCanvas.MM;
-    /** Area de 9 cm com 297 modulos, sendo 10 de margem clara de cada lado (item 2.2). */
+    /** Area de 9 cm com 297 modulos, sendo 10 de margem clara de cada lado; barras com 1,5 cm, o minimo do manual (item 2.2). */
     private static final float MODULO_BARRAS = 90 * DanfeCanvas.MM / 297;
-    private static final float ALTURA_BARRAS = 20 * DanfeCanvas.MM;
+    private static final float ALTURA_BARRAS = 15 * DanfeCanvas.MM;
 
     private static final String URL_CONSULTA = "https://dfe-portal.svrs.rs.gov.br/MDFe/consulta";
     private static final String AVISO_HOMOLOGACAO = "EMITIDO EM AMBIENTE DE HOMOLOGAÇÃO – SEM VALOR FISCAL";
@@ -159,22 +159,22 @@ final class DamdfeCabecalho {
         canvas.texto(INICIO_DIREITA, largura, "CONTROLE DO FISCO", 7, Alinhamento.ESQUERDA, false);
         posicionar(canvas, topo, 142);
         canvas.codigoBarras128(INICIO_DIREITA + 10 * MODULO_BARRAS, 277 * MODULO_BARRAS, ALTURA_BARRAS, chave);
-        posicionar(canvas, topo, 205);
+        posicionar(canvas, topo, 191);
         canvas.texto(INICIO_DIREITA, largura, "Chave de Acesso", 8, Alinhamento.ESQUERDA, true);
-        posicionar(canvas, topo, 216);
+        posicionar(canvas, topo, 202);
         ajustado(canvas, INICIO_DIREITA, largura, DanfeFormatador.chaveAcesso(chave), 8.5f, false);
-        posicionar(canvas, topo, 229);
+        posicionar(canvas, topo, 215);
         canvas.texto(INICIO_DIREITA, largura, "Consulte em " + URL_CONSULTA, 8, Alinhamento.ESQUERDA, false);
     }
 
     private static void protocolo(final DanfeCanvas canvas, final float topo, final MDFProtocoloInfo protocolo, final DFAmbiente ambiente) {
-        posicionar(canvas, topo, 205);
+        posicionar(canvas, topo, 191);
         canvas.texto(0, LARGURA_ESQUERDA, "Protocolo de autorização", 8, Alinhamento.ESQUERDA, true);
-        posicionar(canvas, topo, 216);
+        posicionar(canvas, topo, 202);
         canvas.texto(0, LARGURA_ESQUERDA, protocolo.getNumeroProtocolo() + " - " + DanfeFormatador.data(protocolo.getDataRecebimento())
                 + " às " + DanfeFormatador.hora(protocolo.getDataRecebimento()), 9, Alinhamento.ESQUERDA, false);
         if (ambiente == DFAmbiente.HOMOLOGACAO) {
-            posicionar(canvas, topo, 231);
+            posicionar(canvas, topo, 217);
             canvas.texto(0, LARGURA_ESQUERDA, AVISO_HOMOLOGACAO, 8.5f, Alinhamento.CENTRO, true);
         }
     }

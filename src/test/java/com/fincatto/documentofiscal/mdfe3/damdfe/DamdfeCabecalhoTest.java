@@ -53,7 +53,7 @@ class DamdfeCabecalhoTest {
     }
 
     private static BufferedImage areaDasBarras() throws Exception {
-        return area(DamdfeTexto.manifesto(), 101, 57, 100, 22);
+        return area(DamdfeTexto.manifesto(), 101, 57, 100, 17);
     }
 
     private static String decodificar(final Reader leitor, final BufferedImage imagem) throws Exception {
@@ -152,7 +152,8 @@ class DamdfeCabecalhoTest {
         Assertions.assertEquals(22f, qrCode.height / PIXELS_POR_MM, 0.2f);
 
         final Rectangle barras = desenho(areaDasBarras());
-        Assertions.assertTrue(barras.height / PIXELS_POR_MM >= 15 && barras.height / PIXELS_POR_MM <= 25, "altura das barras");
+        // o manual aceita de 15 a 25 mm; a tolerancia e a do arredondamento para pixels
+        Assertions.assertEquals(15f, barras.height / PIXELS_POR_MM, 0.1f);
         // 277 modulos dentro de 9 cm, que ainda guardam 10 modulos de margem clara de cada lado
         Assertions.assertEquals(277 * 90f / 297, barras.width / PIXELS_POR_MM, 0.3f);
     }

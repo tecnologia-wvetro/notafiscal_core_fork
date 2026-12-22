@@ -37,9 +37,9 @@ De cima para baixo:
 
 **Visual aprovado em 22/12/2026** pelo solicitante, a partir de um protótipo com dados fictícios. A aprovação é do visual; a validação fiscal continua pendente. Medidas do protótipo, em pontos, a partir da margem de 8 mm do `DanfeCanvas`:
 - Duas colunas: esquerda com 250 de largura; direita a partir de 270 até a borda.
-- Topo de cada bloco: emitente 0, título 58, identificação 76, "Modelo Rodoviário de Carga" 122, quantidades e barras 142, protocolo e chave 205, veículo e condutor 266. Vale-pedágio e observações vêm em seguida, conforme o número de linhas.
+- Topo de cada bloco: emitente 0, título 58, identificação 76, "Modelo Rodoviário de Carga" 122, quantidades e barras 142, protocolo e chave 191, veículo e condutor 252. Vale-pedágio e observações vêm em seguida, conforme o número de linhas.
 - Quadros com fundo RGB 235, 235, 235, altura 29, rótulo em corpo 7 e valor em negrito 9,5. Títulos de bloco em negrito 12.
-- Barras com 20 mm de altura e módulo de 90 mm / 297. QR Code com 22 mm, a 1,5 mm do topo e da direita.
+- Barras com 15 mm de altura (reduzidas de 20 mm a pedido do solicitante) e módulo de 90 mm / 297. QR Code com 22 mm, a 1,5 mm do topo e da direita.
 - Fonte Helvetica.
 
 **O que o modelo normal não traz**
@@ -148,7 +148,7 @@ Todas as recusas são `IllegalArgumentException`. O MDF-e emitido em contingênc
   - `deveImprimirUnidadeDoPeso`: "(Kg)" com `cUnid` 01 e "(Ton)" com 02;
   - `deveImprimirCpfDoEmitente` e `deveImprimirCnpjAlfanumerico` (`AB999999999999`).
 - [ ] **Passo 2:** rodar `mvn test -Dtest=DamdfeCabecalhoTest`. Esperado: falha.
-- [ ] **Passo 3:** implementar. As barras ocupam 9 cm menos 20 módulos de margem clara, com 2 cm de altura; o QR Code tem 22 mm dentro de uma área livre de 25 mm.
+- [ ] **Passo 3:** implementar. As barras ocupam 9 cm menos 20 módulos de margem clara, com 1,5 cm de altura; o QR Code tem 22 mm dentro de uma área livre de 25 mm.
 - [ ] **Passo 4:** rodar de novo. Esperado: passa.
 - [ ] **Passo 5:** commit `feat(mdfe3): desenha o cabeçalho, os códigos e o protocolo do DAMDFE`.
 
