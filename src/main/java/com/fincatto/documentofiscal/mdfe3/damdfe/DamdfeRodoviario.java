@@ -1,6 +1,7 @@
 package com.fincatto.documentofiscal.mdfe3.damdfe;
 
 import com.fincatto.documentofiscal.mdfe3.classes.nota.MDFInfo;
+import com.fincatto.documentofiscal.mdfe3.classes.nota.MDFInfoEmitente;
 import com.fincatto.documentofiscal.mdfe3.classes.nota.MDFInfoInformacoesAdicionais;
 import com.fincatto.documentofiscal.mdfe3.classes.nota.MDFInfoModalRodoviario;
 import com.fincatto.documentofiscal.mdfe3.classes.nota.MDFInfoModalRodoviarioANTT;
@@ -49,7 +50,7 @@ final class DamdfeRodoviario {
         canvas.avancar(canvas.y() - topo);
         veiculos(canvas).desenhar(linhasDosVeiculos(rodoviario));
         canvas.avancar(ESPACO_ENTRE_BLOCOS);
-        valePedagio(canvas).desenhar(linhasDoValePedagio(rodoviario.getMdfInfoModalRodoviarioANTT()));
+        valePedagio(canvas).desenhar(linhasDoValePedagio(rodoviario.getMdfInfoModalRodoviarioANTT(), info.getEmitente()));
 
         // as observacoes ocupam a largura toda: comecam abaixo da coluna mais comprida
         if (canvas.paginas() == folha && fimDosCondutores < canvas.y()) {
@@ -101,12 +102,14 @@ final class DamdfeRodoviario {
         return linhas;
     }
 
-    private static List<String[]> linhasDoValePedagio(final MDFInfoModalRodoviarioANTT antt) {
+    private static List<String[]> linhasDoValePedagio(final MDFInfoModalRodoviarioANTT antt, final MDFInfoEmitente emitente) {
+        // o XSD so pede o responsavel quando ele nao e o emitente do MDF-e
+        final String documentoDoEmitente = emitente.getCnpj() != null ? emitente.getCnpj() : emitente.getCpf();
         final List<String[]> linhas = new ArrayList<>();
         if (antt != null && antt.getValePedagio() != null) {
             for (final MDFInfoModalRodoviarioPedagioDisp comprovante : lista(antt.getValePedagio().getDispositivos())) {
                 final String responsavel = comprovante.getCnpjPagadora() != null ? comprovante.getCnpjPagadora() : comprovante.getCpfPagadora();
-                linhas.add(new String[]{DanfeFormatador.cnpjOuCpf(responsavel), DanfeFormatador.cnpjOuCpf(comprovante.getCnpjFornecedora()),
+                linhas.add(new String[]{DanfeFormatador.cnpjOuCpf(responsavel != null ? responsavel : documentoDoEmitente), DanfeFormatador.cnpjOuCpf(comprovante.getCnpjFornecedora()),
                         comprovante.getNumeroComprovante()});
             }
         }

@@ -87,6 +87,14 @@ class DamdfeRodoviarioTest {
     }
 
     @Test
+    void deveUsarOEmitenteComoResponsavelDoValePedagioNaoInformado() throws Exception {
+        final MDFInfoModalRodoviarioPedagioDisp comprovante = new MDFInfoModalRodoviarioPedagioDisp();
+        comprovante.setCnpjFornecedora("88888888888888");
+        this.rodoviario.getMdfInfoModalRodoviarioANTT().getValePedagio().setDispositivos(Collections.singletonList(comprovante));
+        contem("99.999.999/9999-99 88.888.888/8888-88");
+    }
+
+    @Test
     void devePaginarSemPerderComprovantes() throws Exception {
         this.rodoviario.getMdfInfoModalRodoviarioANTT().getValePedagio().setDispositivos(comprovantes(200));
         final List<String> folhas = DamdfeTexto.folhas(this.manifesto);
