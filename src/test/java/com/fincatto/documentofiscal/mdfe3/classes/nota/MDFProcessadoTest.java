@@ -15,6 +15,7 @@
  */
 package com.fincatto.documentofiscal.mdfe3.classes.nota;
 
+import com.fincatto.documentofiscal.mdfe3.classes.def.MDFProcessoEmissao;
 import com.fincatto.documentofiscal.mdfe3.FabricaDeObjetosFakeMDFe;
 import com.fincatto.documentofiscal.validadores.DFXMLValidador;
 import org.junit.jupiter.api.Assertions;
@@ -41,7 +42,7 @@ public class MDFProcessadoTest {
     }
 
     /**
-     * Regressao/E2E da NT 2026.004: com o schema do MDFe repontado para PL_MDFe_300b_NT012025_1.03
+     * Regressao/E2E da NT 2026.004: com o schema do MDFe repontado para PL_MDFe_300b_NT012025_1.05
      * (ver DFXMLValidador.validaMDF), um MDFe com CNPJ alfanumerico do emitente deve continuar
      * validando normalmente contra o XSD oficial (sem qualquer alteracao no arquivo .xsd).
      */
@@ -62,8 +63,18 @@ public class MDFProcessadoTest {
         Assertions.assertTrue(DFXMLValidador.validaMDFeProcessado(xmlComCnpjAlfa));
     }
 
+    /** procEmi 4 (emissao por Provedor de Assinatura e Autorizacao - PAA) entrou no pacote PL_MDFe_300b_NT012025_1.05. */
+    @Test
+    public void deveValidarMDFeProcessadoEmitidoPorPAA() throws Exception {
+        final MDFProcessado processado = FabricaDeObjetosFakeMDFe.getMDFProcessado();
+        processado.getMdfe().getInfo().getIdentificacao().setProcessoEmissao(MDFProcessoEmissao.valueOfCodigo("4"));
+        final String xml = processado.toString().replace("schemaLocation=\"\" ", "");
+        Assertions.assertTrue(xml.contains("<procEmi>4</procEmi>"));
+        Assertions.assertTrue(DFXMLValidador.validaMDFeProcessado(xml));
+    }
+
     /**
-     * Limitacao conhecida do pacote oficial PL_MDFe_300b_NT012025_1.03 (arquivo .xsd fornecido
+     * Limitacao conhecida do pacote oficial PL_MDFe_300b_NT012025_1.05 (arquivo .xsd fornecido
      * pelo governo, sem qualquer alteracao neste projeto): o atributo Id de infMDFe usa um tipo
      * anonimo proprio com o padrao antigo "MDFe[0-9]{44}", diferente do tipo nomeado TChMDFe
      * (usado em chMDFe/qrCodMDFe), que ja foi corrigido para aceitar letras. Ou seja, mesmo apos

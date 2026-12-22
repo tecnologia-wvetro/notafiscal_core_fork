@@ -4,12 +4,14 @@ package com.fincatto.documentofiscal.mdfe3.classes.def;
  * Created by Eldevan Nery Junior on 03/11/17.
  * Identificação do processo de emissão do Manifesto
  * 0 - emissão de MDF-e com aplicativo do contribuinte;
- * 3- emissão MDF-e pelo contribuinte com aplicativo fornecido pelo Fisco.
+ * 3- emissão MDF-e pelo contribuinte com aplicativo fornecido pelo Fisco;
+ * 4 - emissão de MDF-e por Provedor de Assinatura e Autorização - PAA.
  */
 public enum MDFProcessoEmissao {
 
     EMISSOR_CONTRIBUINTE("0", "Emiss\u00e3o de MDF-e com aplicativo do contribuinte."),
-    EMISSOR_FISCO("3", "Emiss\u00e3o MDF-e pelo contribuinte com aplicativo fornecido pelo Fisco.");
+    EMISSOR_FISCO("3", "Emiss\u00e3o MDF-e pelo contribuinte com aplicativo fornecido pelo Fisco."),
+    EMISSOR_PAA("4", "Emiss\u00e3o de MDF-e por Provedor de Assinatura e Autoriza\u00e7\u00e3o - PAA.");
 
     private final String codigo;
     private final String descricao;

@@ -15,7 +15,7 @@ public final class DFXMLValidador {
 
     private static final String PACOTE_NFE310 = "schemas/PL_008i2";
     private static final String PACOTE_NFE400 = "schemas/PL_010i_v1.02";
-    private static final String PACOTE_MDFE300 = "schemas/PL_MDFe_300b_NT012025_1.03";
+    private static final String PACOTE_MDFE300 = "schemas/PL_MDFe_300b_NT012025_1.05";
     private static final String PACOTE_NFCOM100 = "schemas/PL_NFCOM_100_NT2026.005_RTC_SN_1.01";
     private static final String PACOTE_CTE300 = "schemas/PL_CTe_300a_NT2022.001";
     private static final String PACOTE_CTE400 = "schemas/PL_CTe_400_NT2026.005_RTC_SN_1.00";
@@ -101,11 +101,12 @@ public final class DFXMLValidador {
     /**
      * Valida MDFe.
      * <br>
-     * Schema PL_MDFe_300b_NT012025_1.03: adota CNPJ alfanumerico (NT 2026.004) no tipo TCnpj e
+     * Schema PL_MDFe_300b_NT012025_1.05: adota CNPJ alfanumerico (NT 2026.004) no tipo TCnpj e
      * chave de acesso alfanumerica no tipo TChMDFe/TChCTe/TChNFe. Comparado ao pacote anterior
      * (PL_MDFe_300b_NT022024), as demais diferencas sao apenas relaxamentos de schema (campos que
      * passam a ser opcionais, novos valores de enumeracao, aumento de maxLength) - nenhum XML
-     * valido antes deixa de validar apos a troca.
+     * valido antes deixa de validar apos a troca, exceto com o CNPJ do contratante vazio, recusado
+     * a partir do 1.05, que tambem passou a aceitar procEmi 4 (PAA).
      * <br>
      * Limitacao conhecida do pacote oficial (arquivo .xsd fornecido pelo governo, nao alterado
      * neste projeto): o atributo Id de infMDFe usa um tipo anonimo proprio ainda com o padrao
