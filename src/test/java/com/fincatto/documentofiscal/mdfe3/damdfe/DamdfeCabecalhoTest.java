@@ -120,19 +120,19 @@ class DamdfeCabecalhoTest {
         Assertions.assertFalse(DamdfeTexto.texto(manifesto).contains("SEM VALOR"));
     }
 
-    /** A faixa complementa o aviso da area do protocolo, que o manual exige (item 2.5). */
+    /** O texto na diagonal complementa o aviso da area do protocolo, que o manual exige (item 2.5). */
     @Test
-    void deveDesenharFaixaVermelhaEmTodasAsFolhasSoEmHomologacao() throws Exception {
+    void deveEscreverSemValorFiscalNaDiagonalEmTodasAsFolhasSoEmHomologacao() throws Exception {
         final MDFProcessado manifesto = DamdfeTexto.manifesto();
         manifesto.getMdfe().getInfo().getInformacoesAdicionais().setInformacoesComplementaresInteresseContribuinte(StringUtils.repeat("OBSERVACAO\n", 400).trim());
-        final List<Boolean> homologacao = folhasComFaixa(manifesto);
+        final List<Boolean> homologacao = folhasComTextoDiagonal(manifesto);
         Assertions.assertTrue(homologacao.size() > 1);
         Assertions.assertFalse(homologacao.contains(false));
         manifesto.getMdfe().getInfo().getIdentificacao().setAmbiente(DFAmbiente.PRODUCAO);
-        Assertions.assertFalse(folhasComFaixa(manifesto).contains(true));
+        Assertions.assertFalse(folhasComTextoDiagonal(manifesto).contains(true));
     }
 
-    private static List<Boolean> folhasComFaixa(final MDFProcessado manifesto) throws Exception {
+    private static List<Boolean> folhasComTextoDiagonal(final MDFProcessado manifesto) throws Exception {
         final List<Boolean> folhas = new ArrayList<>();
         try (PDDocument documento = Loader.loadPDF(new MDFGeraDamdfe().gerar(manifesto, null))) {
             for (int i = 0; i < documento.getNumberOfPages(); i++) {

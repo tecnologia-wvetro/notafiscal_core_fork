@@ -320,26 +320,18 @@ public final class DanfeCanvas {
     }
 
     /**
-     * Desenha na folha atual uma faixa vermelha clara, em diagonal, que cruza o meio da pagina de uma borda a outra. Chamada
-     * antes do restante do conteudo, fica atras dele. Nao move o cursor.
+     * Escreve na folha atual um texto grande, em vermelho claro e em diagonal, centralizado na pagina. Chamado antes do restante
+     * do conteudo, fica atras dele. Nao move o cursor.
      *
-     * @param linhas textos centralizados na faixa, um embaixo do outro
+     * @param texto texto a escrever
+     * @param tamanhoFonte tamanho da fonte, em pontos
      */
-    public void faixaDiagonal(final String... linhas) {
-        final float tamanho = 15f;
-        final float altura = (linhas.length + 0.6f) * alturaLinha(tamanho);
-        final float comprimento = 2 * this.pagina.getWidth();
+    public void textoDiagonal(final String texto, final float tamanhoFonte) {
+        final String limpo = limpar(texto);
         try {
             this.conteudo.saveGraphicsState();
-            this.conteudo.transform(Matrix.getRotateInstance(Math.toRadians(30), this.pagina.getWidth() / 2, this.pagina.getHeight() / 2));
-            this.conteudo.setNonStrokingColor(new Color(255, 205, 205));
-            this.conteudo.addRect(-comprimento / 2, -altura / 2, comprimento, altura);
-            this.conteudo.fill();
-            for (int i = 0; i < linhas.length; i++) {
-                final String linha = limpar(linhas[i]);
-                final float centro = ((linhas.length - 1) / 2f - i) * alturaLinha(tamanho);
-                escrever(this.negrito, tamanho, new Color(225, 60, 60), -larguraNaFonte(this.negrito, linha, tamanho) / 2, centro - 0.36f * tamanho, linha);
-            }
+            this.conteudo.transform(Matrix.getRotateInstance(Math.toRadians(53), this.pagina.getWidth() / 2, this.pagina.getHeight() / 2));
+            escrever(this.negrito, tamanhoFonte, new Color(222, 148, 148), -larguraNaFonte(this.negrito, limpo, tamanhoFonte) / 2, -0.36f * tamanhoFonte, limpo);
             this.conteudo.restoreGraphicsState();
         } catch (final IOException e) {
             throw new UncheckedIOException(e);

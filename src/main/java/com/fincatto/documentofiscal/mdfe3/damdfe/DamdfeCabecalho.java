@@ -61,7 +61,7 @@ final class DamdfeCabecalho {
         final MDFInfo info = mdfe.getMdfe().getInfo();
         if (info.getIdentificacao().getAmbiente() == DFAmbiente.HOMOLOGACAO) {
             // primeiro desenho da folha, para ficar atras do conteudo; complementa o aviso obrigatorio da area do protocolo
-            canvas.faixaDiagonal("EMITIDO EM AMBIENTE DE HOMOLOGAÇÃO", "SEM VALOR FISCAL");
+            canvas.textoDiagonal("SEM VALOR FISCAL", 46);
         }
         emitente(canvas, topo, info, logo);
         if (mdfe.getMdfe().getMdfInfoSuplementar() != null) {
