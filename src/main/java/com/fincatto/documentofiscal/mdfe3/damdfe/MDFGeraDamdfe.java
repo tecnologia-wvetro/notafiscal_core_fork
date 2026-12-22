@@ -68,6 +68,7 @@ public class MDFGeraDamdfe {
             final DanfeCanvas canvas = new DanfeCanvas(documento);
             DamdfeCabecalho.desenhar(canvas, mdfe, logo, totalDeFolhas);
             canvas.cabecalhoDasFolhasSeguintes(() -> DamdfeCabecalho.desenhar(canvas, mdfe, logo, totalDeFolhas));
+            DamdfeRodoviario.desenhar(canvas, mdfe.getMdfe().getInfo());
             canvas.fechar();
             documento.save(saida);
             return new Pdf(saida.toByteArray(), canvas.paginas());
