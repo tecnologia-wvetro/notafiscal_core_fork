@@ -18,8 +18,11 @@ import org.apache.pdfbox.rendering.PDFRenderer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.awt.Color;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Testes do topo do DAMDFE: emitente, identificacao, codigos e protocolo.
@@ -115,6 +118,34 @@ class DamdfeCabecalhoTest {
         contem(DamdfeTexto.texto(manifesto), AVISO_HOMOLOGACAO);
         manifesto.getMdfe().getInfo().getIdentificacao().setAmbiente(DFAmbiente.PRODUCAO);
         Assertions.assertFalse(DamdfeTexto.texto(manifesto).contains("SEM VALOR"));
+    }
+
+    /** A faixa complementa o aviso da area do protocolo, que o manual exige (item 2.5). */
+    @Test
+    void deveDesenharFaixaVermelhaEmTodasAsFolhasSoEmHomologacao() throws Exception {
+        final MDFProcessado manifesto = DamdfeTexto.manifesto();
+        manifesto.getMdfe().getInfo().getInformacoesAdicionais().setInformacoesComplementaresInteresseContribuinte(StringUtils.repeat("OBSERVACAO\n", 400).trim());
+        final List<Boolean> homologacao = folhasComFaixa(manifesto);
+        Assertions.assertTrue(homologacao.size() > 1);
+        Assertions.assertFalse(homologacao.contains(false));
+        manifesto.getMdfe().getInfo().getIdentificacao().setAmbiente(DFAmbiente.PRODUCAO);
+        Assertions.assertFalse(folhasComFaixa(manifesto).contains(true));
+    }
+
+    private static List<Boolean> folhasComFaixa(final MDFProcessado manifesto) throws Exception {
+        final List<Boolean> folhas = new ArrayList<>();
+        try (PDDocument documento = Loader.loadPDF(new MDFGeraDamdfe().gerar(manifesto, null))) {
+            for (int i = 0; i < documento.getNumberOfPages(); i++) {
+                final BufferedImage folha = new PDFRenderer(documento).renderImageWithDPI(i, 72);
+                boolean vermelho = false;
+                for (int x = folha.getWidth() / 2 - 20; x < folha.getWidth() / 2 + 20; x++) {
+                    final Color cor = new Color(folha.getRGB(x, folha.getHeight() / 2));
+                    vermelho |= cor.getRed() - cor.getGreen() > 40 && cor.getRed() - cor.getBlue() > 40;
+                }
+                folhas.add(vermelho);
+            }
+        }
+        return folhas;
     }
 
     @Test

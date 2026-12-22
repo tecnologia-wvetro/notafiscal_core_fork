@@ -59,6 +59,10 @@ final class DamdfeCabecalho {
     static void desenhar(final DanfeCanvas canvas, final MDFProcessado mdfe, final byte[] logo, final int totalDeFolhas) {
         final float topo = canvas.y();
         final MDFInfo info = mdfe.getMdfe().getInfo();
+        if (info.getIdentificacao().getAmbiente() == DFAmbiente.HOMOLOGACAO) {
+            // primeiro desenho da folha, para ficar atras do conteudo; complementa o aviso obrigatorio da area do protocolo
+            canvas.faixaDiagonal("EMITIDO EM AMBIENTE DE HOMOLOGAÇÃO", "SEM VALOR FISCAL");
+        }
         emitente(canvas, topo, info, logo);
         if (mdfe.getMdfe().getMdfInfoSuplementar() != null) {
             posicionar(canvas, topo, MARGEM_QR_CODE);
