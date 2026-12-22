@@ -588,8 +588,14 @@ Também estão disponíveis cancelamento, inclusão de condutor, inclusão de DF
 O DAMDFE do **modal rodoviário**, em A4 retrato, é gerado a partir do XML autorizado (`mdfeProc`), sem acessar a SEFAZ nem exigir certificado. O leiaute segue o modelo de emissão normal do MOC MDF-e 3.00B, Anexo II, item 2.7.1:
 
 ```java
+MDFProcessado processado = new MDFProcessado();
+processado.setVersao(new BigDecimal(MDFe.VERSAO));
+processado.setMdfe(envio.getMDFEAssinado());
+processado.setProtocolo(envio.getRetorno().getMdfProtocolo());
+String xmlDoManifesto = processado.toString(); // guarde este XML
+
 byte[] logo = Files.readAllBytes(Paths.get("/caminho/logo.png")); // ou null
-byte[] pdf = new MDFGeraDamdfe().gerar(xmlParaGuardar, logo);
+byte[] pdf = new MDFGeraDamdfe().gerar(xmlDoManifesto, logo);
 Files.write(Paths.get("/caminho/damdfe.pdf"), pdf);
 ```
 
@@ -597,7 +603,7 @@ Também é possível passar o `MDFProcessado` no lugar do XML. Manifestos emitid
 
 - Lança `IllegalArgumentException` se o XML for de outro modal, não tiver o protocolo ou não estiver autorizado (`cStat` 100).
 - Não gera o DAMDFE em contingência antes da autorização, nem o de manifesto cancelado ou encerrado: o PDF não informa esses eventos.
-- Veículo sem proprietário no XML sai com o RNTRC do emitente.
+- Veículo sem proprietário no XML sai com o RNTRC do emitente, e vale-pedágio sem responsável sai com o CNPJ ou CPF do emitente.
 - Tags que a biblioteca ainda não conhece são ignoradas, sem aviso.
 
 ## NFCom

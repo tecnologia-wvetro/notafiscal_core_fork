@@ -57,7 +57,9 @@ De cima para baixo:
 | Cor de fundo dos quadros | Cinza claro; o manual mostra azul e cinza, sem exigir no texto | Validar |
 | Repetir o topo nas folhas seguintes | Sim; o manual não define | Hipótese |
 | Chave alfanumérica (NT 2026.004) | O CODE-128C só codifica números; deixar o ZXing alternar o subconjunto | Validar |
-| Notas Técnicas posteriores a 2022 | Conferir se alteram o DAMDFE | **Pendente** |
+| Vale-pedágio sem responsável no XML | Imprimir o CNPJ ou CPF do emitente: o XSD só pede o campo quando o responsável é outro | Validar |
+| Fuso horário no protocolo | Não imprimir; o modelo mostra "-03:00", mas o texto não exige | Validar |
+| Notas Técnicas do MDF-e de 2023 a 2026 | Conferidas em 22/12/2026: 2023.001, 2023.002, 2024.001, 2024.002, 2025.001 e 2026.001 não alteram o DAMDFE | Concluído |
 
 O portal também lista schemas `NT012025_1.04`, e o repositório usa o 1.03. Isso é assunto separado deste plano.
 
@@ -98,7 +100,7 @@ O portal também lista schemas `NT012025_1.04`, e o repositório usa o 1.03. Iss
 ### Tarefa 0: Fechar o leiaute
 
 - [x] **Passo 1:** obter e ler o Anexo II 3.00B.
-- [ ] **Passo 2:** conferir as Notas Técnicas do MDF-e de 2023 a 2026.
+- [x] **Passo 2:** conferir as Notas Técnicas do MDF-e de 2023 a 2026.
 - [ ] **Passo 3:** responsável fiscal da W.Vetro valida a tabela "Decisões e pontos para validação fiscal".
 
 ### Tarefa 1: Gerador, validação e acesso ao desenho
