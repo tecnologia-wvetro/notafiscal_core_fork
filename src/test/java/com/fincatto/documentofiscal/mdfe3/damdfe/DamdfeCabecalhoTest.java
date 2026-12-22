@@ -145,6 +145,18 @@ class DamdfeCabecalhoTest {
         Assertions.assertEquals(CHAVE, decodificar(new Code128Reader(), areaDasBarras()));
     }
 
+    /** CNPJ alfanumerico na chave (NT 2025.001): o codigo de barras alterna os subconjuntos do CODE-128, porque o C so tem numeros. */
+    @Test
+    void deveImprimirChaveComCnpjAlfanumerico() throws Exception {
+        final String chave = "33200712ABC34501DE35580010000000301045981192";
+        final MDFProcessado manifesto = DamdfeTexto.manifesto();
+        manifesto.getMdfe().getInfo().setIdentificador(chave);
+        manifesto.getMdfe().getMdfInfoSuplementar().setQrCodMDFe("https://dfe-portal.svrs.rs.gov.br/mdfe/qrCode?chMDFe=" + chave + "&tpAmb=2");
+        contem(DamdfeTexto.texto(manifesto), DanfeFormatador.chaveAcesso(chave));
+        Assertions.assertEquals(chave, decodificar(new Code128Reader(), area(manifesto, 101, 57, 100, 17)));
+        Assertions.assertTrue(decodificar(new QRCodeReader(), area(manifesto, 175, 5, 34, 32)).contains(chave));
+    }
+
     @Test
     void deveRespeitarMedidasDoManual() throws Exception {
         final Rectangle qrCode = desenho(areaDoQrCode());
