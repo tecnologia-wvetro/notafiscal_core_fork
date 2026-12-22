@@ -3,12 +3,15 @@ package com.fincatto.documentofiscal.mdfe3.damdfe;
 import com.fincatto.documentofiscal.DFAmbiente;
 import com.fincatto.documentofiscal.mdfe3.classes.def.MDFTipoEmissao;
 import com.fincatto.documentofiscal.mdfe3.classes.nota.MDFProcessado;
+import com.fincatto.documentofiscal.validadores.DFXMLValidador;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Testes da leitura e da validacao do MDF-e antes de gerar o DAMDFE.
@@ -54,6 +57,23 @@ class MDFGeraDamdfeTest {
     @Test
     void deveLerTagsQueOModeloNaoMapeia() {
         final String xml = xml().replace("</chCTe>", "</chCTe><tagNova>1</tagNova>");
+        Assertions.assertTrue(this.gerador.gerar(xml, null).length > 0);
+    }
+
+    /** Campos opcionais no XSD: o MDF-e autorizado sem eles e valido e tem de gerar o DAMDFE. */
+    @ParameterizedTest
+    @ValueSource(strings = {"(?<=</CNPJ>)<IE>9999999999</IE>", "<CIOT>.*?</CIOT>", "<nAver>.*?</nAver>", "<lacUnidCarga>.*?</lacUnidCarga>", "<qtdRat>.*?</qtdRat>"})
+    void deveGerarSemCampoOpcional(final String campo) throws Exception {
+        final String xml = xml().replace("schemaLocation=\"\" ", "").replaceAll(campo, "");
+        Assertions.assertTrue(xml.length() < xml().length() - "schemaLocation=\"\" ".length());
+        Assertions.assertTrue(DFXMLValidador.validaMDFeProcessado(xml));
+        Assertions.assertTrue(this.gerador.gerar(xml, null).length > 0);
+    }
+
+    @Test
+    void deveGerarComCargaGranelPressurizada() throws Exception {
+        final String xml = xml().replace("schemaLocation=\"\" ", "").replace("<tpCarga>05<", "<tpCarga>12<");
+        Assertions.assertTrue(DFXMLValidador.validaMDFeProcessado(xml));
         Assertions.assertTrue(this.gerador.gerar(xml, null).length > 0);
     }
 
