@@ -54,13 +54,36 @@ public class MDFGeraDamdfe {
      */
     public byte[] gerar(final MDFProcessado mdfe, final byte[] logoImage) {
         validar(mdfe);
-        try (final PDDocument documento = new PDDocument(); final ByteArrayOutputStream saida = new ByteArrayOutputStream()) {
-            final DanfeCanvas canvas = new DanfeCanvas(documento);
-            canvas.fechar();
-            documento.save(saida);
-            return saida.toByteArray();
+        try {
+            // o total de folhas so e conhecido depois de desenhar: se passar de uma, desenha de novo com o total certo
+            final Pdf pdf = renderizar(mdfe, logoImage, 1);
+            return pdf.folhas == 1 ? pdf.bytes : renderizar(mdfe, logoImage, pdf.folhas).bytes;
         } catch (final IOException e) {
             throw new IllegalStateException(MENSAGEM_ERRO_GERAR_PDF, e);
+        }
+    }
+
+    private static Pdf renderizar(final MDFProcessado mdfe, final byte[] logo, final int totalDeFolhas) throws IOException {
+        try (final PDDocument documento = new PDDocument(); final ByteArrayOutputStream saida = new ByteArrayOutputStream()) {
+            final DanfeCanvas canvas = new DanfeCanvas(documento);
+            DamdfeCabecalho.desenhar(canvas, mdfe, logo, totalDeFolhas);
+            canvas.cabecalhoDasFolhasSeguintes(() -> DamdfeCabecalho.desenhar(canvas, mdfe, logo, totalDeFolhas));
+            canvas.fechar();
+            documento.save(saida);
+            return new Pdf(saida.toByteArray(), canvas.paginas());
+        }
+    }
+
+    /**
+     * PDF gerado e o numero de folhas.
+     */
+    private static final class Pdf {
+        private final byte[] bytes;
+        private final int folhas;
+
+        private Pdf(final byte[] bytes, final int folhas) {
+            this.bytes = bytes;
+            this.folhas = folhas;
         }
     }
 

@@ -31,7 +31,6 @@ final class DamdfeTexto {
         try (final PDDocument documento = Loader.loadPDF(pdf)) {
             for (int i = 1; i <= documento.getNumberOfPages(); i++) {
                 final PDFTextStripper leitor = new PDFTextStripper();
-                leitor.setSortByPosition(true);
                 leitor.setStartPage(i);
                 leitor.setEndPage(i);
                 folhas.add(leitor.getText(documento).replaceAll("\\s+", " "));
