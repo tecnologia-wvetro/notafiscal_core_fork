@@ -24,17 +24,17 @@ public final class DanfeFormatador {
     }
 
     /**
-     * Formata CNPJ (00.000.000/0000-00) ou CPF (000.000.000-00); outro valor e devolvido como esta.
+     * Formata CNPJ (00.000.000/0000-00), inclusive alfanumerico, ou CPF (000.000.000-00); outro valor e devolvido como esta.
      *
-     * @param valor somente digitos
+     * @param valor documento sem pontuacao
      * @return documento formatado
      */
     public static String cnpjOuCpf(final String valor) {
         if (valor == null) {
             return "";
         }
-        if (valor.matches("\\d{14}")) {
-            return valor.replaceAll("(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d{2})", "$1.$2.$3/$4-$5");
+        if (valor.matches("[0-9A-Z]{12}\\d{2}")) {
+            return valor.replaceAll("(.{2})(.{3})(.{3})(.{4})(.{2})", "$1.$2.$3/$4-$5");
         }
         if (valor.matches("\\d{11}")) {
             return valor.replaceAll("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");
