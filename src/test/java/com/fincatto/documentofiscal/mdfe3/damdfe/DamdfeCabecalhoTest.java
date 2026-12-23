@@ -155,7 +155,7 @@ class DamdfeCabecalhoTest {
 
     @Test
     void deveImprimirCnpjAlfanumerico() throws Exception {
-        contem(textoDoXml(DamdfeTexto.manifesto().toString().replace("<emit><CNPJ>99999999999999</CNPJ>", "<emit><CNPJ>AB999999999999</CNPJ>")), "CNPJ: AB999999999999");
+        contem(textoDoXml(DamdfeTexto.manifesto().toString().replace("<emit><CNPJ>99999999999999</CNPJ>", "<emit><CNPJ>AB999999999999</CNPJ>")), "CNPJ: AB.999.999/9999-99");
     }
 
     @Test
